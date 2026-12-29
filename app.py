@@ -52,7 +52,9 @@ def script():
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True, configured=all(config()))
+    # "database" is true only if schema.sql has been run and Supabase answers.
+    _, status = supa("GET", "/rest/v1/categories?select=id&limit=1")
+    return jsonify(ok=True, database=status == 200)
 
 @app.post("/api/auth/<action>")
 def auth(action):
