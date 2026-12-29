@@ -3,7 +3,9 @@ import os
 import requests
 from flask import Flask, jsonify, request, send_from_directory
 
-app = Flask(__name__, static_folder="public", static_url_path="")
+app = Flask(__name__, static_folder=None)
+# Not "public/": on Vercel that folder goes to the CDN, so Flask cannot read it.
+UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
 
 # The publishable key is public by design; Row Level Security protects the data.
 # Environment variables override these. Never put a secret/service_role key here.
@@ -42,7 +44,11 @@ def supa(method, path, token=None, **kw):
 
 @app.get("/")
 def home():
-    return send_from_directory(app.static_folder, "index.html")
+    return send_from_directory(UI, "index.html")
+
+@app.get("/app.js")
+def script():
+    return send_from_directory(UI, "app.js")
 
 @app.get("/api/health")
 def health():
